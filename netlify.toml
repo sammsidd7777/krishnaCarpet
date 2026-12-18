@@ -4,6 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
   VITE_API_BASE_URL = "https://krishnabd.onrender.com/api"
 
 # SPA client-side routing fallback for React Router
