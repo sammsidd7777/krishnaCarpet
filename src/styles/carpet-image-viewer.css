@@ -1,0 +1,315 @@
+.carpet-viewer {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 36px);
+  color: #f7f5ef;
+  background: rgba(8, 8, 7, 0.96);
+  animation: carpet-viewer-enter 220ms ease-out both;
+}
+
+.carpet-viewer__panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(100%, 1440px);
+  height: min(100%, 960px);
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(201, 183, 142, 0.08), transparent 58%),
+    #11110f;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.5);
+}
+
+.carpet-viewer__header,
+.carpet-viewer__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 24px;
+}
+
+.carpet-viewer__header {
+  border-bottom: 1px solid rgba(247, 245, 239, 0.09);
+}
+
+.carpet-viewer__identity {
+  min-width: 0;
+}
+
+.carpet-viewer__category {
+  display: block;
+  margin-bottom: 5px;
+  color: #c3a95f;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.carpet-viewer__title {
+  overflow: hidden;
+  margin: 0;
+  color: #f7f5ef;
+  font-family: var(--font-heading, Georgia, serif);
+  font-size: clamp(17px, 2vw, 22px);
+  font-weight: 500;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.carpet-viewer__price {
+  display: inline-block;
+  margin-top: 5px;
+  color: #dfc46d;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.carpet-viewer__description,
+.carpet-viewer__features {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 72ch;
+  margin: 6px 0 0;
+  color: rgba(247, 245, 239, 0.56);
+  font-size: 10px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.carpet-viewer__features {
+  color: rgba(223, 196, 109, 0.72);
+  -webkit-line-clamp: 1;
+}
+
+.carpet-viewer__header-actions,
+.carpet-viewer__controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.carpet-viewer__count,
+.carpet-viewer__zoom {
+  color: rgba(247, 245, 239, 0.66);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+}
+
+.carpet-viewer__body {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  grid-template-columns: 58px minmax(0, 1fr) 58px;
+  align-items: stretch;
+}
+
+.carpet-viewer__stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  overflow: hidden;
+  perspective: 1400px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.carpet-viewer__stage:active {
+  cursor: grabbing;
+}
+
+.carpet-viewer__image-frame {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+
+.carpet-viewer__image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center;
+  transition: transform 160ms ease-out;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+}
+
+.carpet-viewer__image.is-unrolling {
+  animation: carpet-unroll-reveal 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.carpet-viewer__depth-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 44%, transparent 48%, rgba(0, 0, 0, 0.2) 100%);
+  pointer-events: none;
+}
+
+.carpet-viewer__nav,
+.carpet-viewer__icon-button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(247, 245, 239, 0.17);
+  color: rgba(247, 245, 239, 0.86);
+  background: rgba(247, 245, 239, 0.035);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease, opacity 160ms ease;
+}
+
+.carpet-viewer__nav {
+  width: 38px;
+  height: 38px;
+  align-self: center;
+  justify-self: center;
+}
+
+.carpet-viewer__icon-button {
+  width: 36px;
+  height: 36px;
+}
+
+.carpet-viewer__nav:hover,
+.carpet-viewer__icon-button:hover:not(:disabled) {
+  border-color: rgba(212, 175, 55, 0.7);
+  color: #e2c76f;
+  background: rgba(212, 175, 55, 0.09);
+}
+
+.carpet-viewer__icon-button:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.carpet-viewer__nav:focus-visible,
+.carpet-viewer__icon-button:focus-visible {
+  outline: 2px solid #c3a95f;
+  outline-offset: 3px;
+}
+
+.carpet-viewer__footer {
+  position: relative;
+  min-height: 70px;
+  border-top: 1px solid rgba(247, 245, 239, 0.09);
+}
+
+.carpet-viewer__hint {
+  margin: 0;
+  color: rgba(247, 245, 239, 0.5);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.carpet-viewer__hint span {
+  padding: 0 5px;
+  color: #c3a95f;
+}
+
+.carpet-viewer__divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+  background: rgba(247, 245, 239, 0.15);
+}
+
+.carpet-viewer__error {
+  position: absolute;
+  right: 24px;
+  bottom: 3px;
+  margin: 0;
+  color: #e6bb87;
+  font-size: 11px;
+}
+
+.carpet-viewer:fullscreen {
+  padding: 0;
+  background: #11110f;
+}
+
+.carpet-viewer:fullscreen .carpet-viewer__panel {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@keyframes carpet-viewer-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .carpet-viewer {
+    padding: 0;
+  }
+
+  .carpet-viewer__panel {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .carpet-viewer__header,
+  .carpet-viewer__footer {
+    padding: 14px 16px;
+  }
+
+  .carpet-viewer__body {
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+  }
+
+  .carpet-viewer__nav {
+    width: 32px;
+    height: 32px;
+  }
+
+  .carpet-viewer__hint {
+    display: none;
+  }
+
+  .carpet-viewer__description {
+    -webkit-line-clamp: 1;
+  }
+
+  .carpet-viewer__features {
+    display: none;
+  }
+
+  .carpet-viewer__footer {
+    justify-content: center;
+    min-height: 68px;
+  }
+
+  .carpet-viewer__controls {
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carpet-viewer,
+  .carpet-viewer__image,
+  .carpet-viewer__nav,
+  .carpet-viewer__icon-button {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

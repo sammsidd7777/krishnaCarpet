@@ -1,0 +1,191 @@
+.carpet-gallery {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+}
+
+.carpet-gallery__featured {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: clamp(340px, 42vw, 520px);
+  overflow: hidden;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(201, 183, 142, 0.08), transparent 68%),
+    #151513;
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.24), inset 0 0 30px rgba(212, 175, 55, 0.035);
+  cursor: zoom-in;
+  perspective: 1300px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.carpet-gallery__featured:focus-visible,
+.carpet-gallery__option:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 3px;
+}
+
+.carpet-gallery__featured-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center;
+  backface-visibility: hidden;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.carpet-gallery__view {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px solid rgba(212, 175, 55, 0.44);
+  border-radius: 2px;
+  color: #f7f1df;
+  background: rgba(15, 15, 13, 0.82);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+.carpet-gallery__featured:hover .carpet-gallery__view,
+.carpet-gallery__featured:focus-visible .carpet-gallery__view {
+  border-color: #d4af37;
+  color: #e2c76f;
+  background: #11110f;
+}
+
+.carpet-gallery__options {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  height: 88px;
+  transition: grid-template-columns 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carpet-gallery__option {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(247, 245, 239, 0.18);
+  border-radius: 3px;
+  background: #181816;
+  cursor: pointer;
+  transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.carpet-gallery__option:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.72);
+}
+
+.carpet-gallery__option.is-selected {
+  border-color: #c5a443;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.24), 0 7px 18px rgba(0, 0, 0, 0.2);
+}
+
+.carpet-gallery__option img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #151513;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.carpet-gallery__option-index,
+.carpet-gallery__option-selected {
+  position: absolute;
+  bottom: 5px;
+  color: #f7f1df;
+  background: rgba(12, 12, 11, 0.76);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.carpet-gallery__option-index {
+  left: 5px;
+  padding: 4px 5px;
+}
+
+.carpet-gallery__option-selected {
+  right: 5px;
+  padding: 4px 5px;
+  color: #e2c76f;
+  text-transform: uppercase;
+}
+
+.carpet-gallery__featured-image.is-unrolling {
+  animation: carpet-unroll-reveal 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes carpet-unroll-reveal {
+  0% {
+    clip-path: circle(0% at 50% 50%);
+    opacity: 0.72;
+    transform: rotateY(-360deg) scale(0.56);
+  }
+  38% {
+    clip-path: circle(42% at 50% 50%);
+    opacity: 0.92;
+    transform: rotateY(-220deg) scale(0.76);
+  }
+  76% {
+    clip-path: circle(88% at 50% 50%);
+    opacity: 1;
+    transform: rotateY(-28deg) scale(1.015);
+  }
+  100% {
+    clip-path: circle(150% at 50% 50%);
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@media (max-width: 700px) {
+  .carpet-gallery__featured {
+    height: clamp(300px, 92vw, 430px);
+  }
+
+  .carpet-gallery__options {
+    height: 72px;
+    gap: 5px;
+  }
+
+  .carpet-gallery__option-selected {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carpet-gallery__featured-image.is-unrolling {
+    animation: none;
+    clip-path: none;
+    transform: none;
+  }
+
+  .carpet-gallery__options {
+    transition: none;
+  }
+
+  .carpet-gallery__option,
+  .carpet-gallery__view {
+    transition-duration: 0.01ms;
+  }
+}
