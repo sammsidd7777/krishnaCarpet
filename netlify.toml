@@ -4,6 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # Port numbers are not secrets; their short numeric values coincidentally match
+  # bytes in minified JS/WASM bundles and trigger false positives in secrets scanning.
+  SECRETS_SCAN_OMIT_KEYS = "ASSISTANT_API_PORT,BACKEND_PORT,DEV_CLIENT_PORT"
 
 # SPA client-side routing fallback for React Router
 [[redirects]]
