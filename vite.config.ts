@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import path from 'path'
 import { readFile } from 'node:fs/promises'
 import tailwindcss from '@tailwindcss/vite'
@@ -29,49 +29,52 @@ function serveExtensionlessHomeImage(): Plugin {
   }
 }
 
-export default defineConfig({
-  plugins: [
-    // The React and Tailwind plugins are both required for Make, even if
-    // Tailwind is not being actively used – do not remove them
-    react(),
-    tailwindcss(),
-    serveExtensionlessHomeImage(),
-  ],
-  resolve: {
-    alias: {
-      // Alias @ to the src directory
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const backendTarget = env.BACKEND_URL?.trim().replace(/\/+$/, '')
+  const configuredApiUrl = (env.VITE_API_BASE_URL || env.VITE_API_URL || '').trim()
+  const isLocalApiUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?:\/|$)/i.test(configuredApiUrl)
+  const isHttpsApiUrl = /^https:\/\/[^/]+(?:\/.*)?$/i.test(configuredApiUrl)
 
-  // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
-  server: {
-    proxy: {
-      '/api': {
-        target: `http://127.0.0.1:${Number(process.env.BACKEND_PORT)}`,
-        changeOrigin: true,
-      },
-      '/uploads': {
-        target: `http://127.0.0.1:${Number(process.env.BACKEND_PORT)}`,
-        changeOrigin: true,
-      },
-      '/socket.io': {
-        target: `http://127.0.0.1:${Number(process.env.BACKEND_PORT)}`,
-        ws: true,
-        changeOrigin: true,
-      },
-    },
-  },
-  assetsInclude: ['**/*.svg', '**/*.csv', '**/src/assets/home'],
-  // Give static hosts the MIME type needed for the extensionless source image.
-  build: {
-    rollupOptions: {
-      output: {
-        assetFileNames: (assetInfo) =>
-          assetInfo.name?.replace(/\.$/, '') === 'home'
-            ? 'assets/home-[hash].jpg'
-            : 'assets/[name]-[hash][extname]',
+  if (mode === 'production' && (!isHttpsApiUrl || isLocalApiUrl)) {
+    throw new Error('Set VITE_API_BASE_URL to the production API URL before building.')
+  }
+
+  return {
+    plugins: [
+      // The React and Tailwind plugins are both required for Make, even if
+      // Tailwind is not being actively used – do not remove them
+      react(),
+      tailwindcss(),
+      serveExtensionlessHomeImage(),
+    ],
+    resolve: {
+      alias: {
+        // Alias @ to the src directory
+        '@': path.resolve(__dirname, './src'),
       },
     },
-  },
+    // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
+    server: backendTarget
+      ? {
+          proxy: {
+            '/api': { target: backendTarget, changeOrigin: true },
+            '/uploads': { target: backendTarget, changeOrigin: true },
+            '/socket.io': { target: backendTarget, ws: true, changeOrigin: true },
+          },
+        }
+      : undefined,
+    assetsInclude: ['**/*.svg', '**/*.csv', '**/src/assets/home'],
+    // Give static hosts the MIME type needed for the extensionless source image.
+    build: {
+      rollupOptions: {
+        output: {
+          assetFileNames: (assetInfo) =>
+            assetInfo.name?.replace(/\.$/, '') === 'home'
+              ? 'assets/home-[hash].jpg'
+              : 'assets/[name]-[hash][extname]',
+        },
+      },
+    },
+  }
 })
